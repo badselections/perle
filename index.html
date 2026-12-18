@@ -55,11 +55,12 @@ html:not(.ready) .dress{opacity:0}
 
 /* bag */
 .bag{position:absolute;left:84.4px;top:667.7px;width:205.3px;height:197.2px;z-index:30;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 100%}
-.bag img{position:absolute;left:-78.3px;top:-642.6px;width:1383.2px;height:891px;max-width:none;pointer-events:none}
+.bag img{opacity:0;transition:opacity .35s;position:absolute;left:-78.3px;top:-642.6px;width:1383.2px;height:891px;max-width:none;pointer-events:none}
 .bag::before{content:"";position:absolute;left:4%;width:94%;height:22px;top:calc(100% - 16px);background:radial-gradient(closest-side,rgba(110,62,46,.32),transparent);filter:blur(3px);z-index:-1}
-.bag .mark{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);text-align:center;color:var(--rose-gold);font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1;white-space:nowrap;mix-blend-mode:multiply;opacity:.92;text-shadow:0 1px 0 rgba(255,255,255,.35);pointer-events:none}
-.bag .mark b{display:block;font-weight:500;font-size:27px;letter-spacing:.14em;margin-right:-.14em}
-.bag .mark i{display:block;margin-top:5px;font-style:normal;font-size:9.5px;letter-spacing:.42em;margin-right:-.42em}
+.bag.ok img,.bag.ok .mark{opacity:1}
+.bag .mark{opacity:0;transition:opacity .35s;position:absolute;left:55%;top:57%;transform:translate(-50%,-50%);text-align:center;color:var(--rose-gold);font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1;white-space:nowrap;mix-blend-mode:multiply;text-shadow:0 1px 0 rgba(255,255,255,.35);pointer-events:none}
+.bag .mark b{display:block;font-weight:500;font-size:24px;letter-spacing:.14em;margin-right:-.14em}
+.bag .mark i{display:block;margin-top:5px;font-style:normal;font-size:8.5px;letter-spacing:.42em;margin-right:-.42em}
 .bag .ct{position:absolute;left:182.6px;top:45.3px;width:40px;height:40px;border-radius:50%;background:#F7C9C4;color:var(--ink);font:500 15px/40px Inter,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(96,52,38,.14)}
 
 /* nav */
@@ -685,6 +686,47 @@ async function clean(whiteUrl, cutUrl, boxes, pockets) {
     return null;
   }
 }
+/* remove the old wordmark printed on the bag photo (fills it from the satin around it) */
+async function scrubBag() {
+  const img = $('.bag img');
+  try {
+    const im = await loadImg(U.bag);
+    const Wd = im.naturalWidth, Hd = im.naturalHeight, f = Wd / 2048;
+    const c = document.createElement('canvas'); c.width = Wd; c.height = Hd;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(im, 0, 0);
+    const X0 = Math.round(196 * f), X1 = Math.round(371 * f), Y0 = Math.round(1065 * f), Y1 = Math.round(1150 * f);
+    const w = X1 - X0 + 1, h = Y1 - Y0 + 1;
+    const d = g.getImageData(X0, Y0, w, h), a = d.data, o = new Uint8ClampedArray(a);
+    const P = (i, j, k) => a[(j * w + i) * 4 + k];
+    const avgC = (i, j0, j1, k) => { let t = 0; for (let j = j0; j <= j1; j++) t += P(i, j, k); return t / (j1 - j0 + 1); };
+    const avgR = (i0, i1, j, k) => { let t = 0; for (let i = i0; i <= i1; i++) t += P(i, j, k); return t / (i1 - i0 + 1); };
+    for (let k = 0; k < 3; k++) {
+      const L = [], R = [], T = [], Bt = [];
+      for (let j = 0; j < h; j++) { L[j] = avgR(0, 2, j, k); R[j] = avgR(w - 3, w - 1, j, k); }
+      for (let i = 0; i < w; i++) { T[i] = avgC(i, 0, 2, k); Bt[i] = avgC(i, h - 3, h - 1, k); }
+      const c00 = (L[0] + T[0]) / 2, c10 = (R[0] + T[w - 1]) / 2, c01 = (L[h - 1] + Bt[0]) / 2, c11 = (R[h - 1] + Bt[w - 1]) / 2;
+      for (let j = 3; j < h - 3; j++) {
+        const v = j / (h - 1);
+        for (let i = 3; i < w - 3; i++) {
+          const u = i / (w - 1);
+          const val = (1 - u) * L[j] + u * R[j] + (1 - v) * T[i] + v * Bt[i]
+            - ((1 - u) * (1 - v) * c00 + u * (1 - v) * c10 + (1 - u) * v * c01 + u * v * c11);
+          o[(j * w + i) * 4 + k] = val + (Math.random() - .5) * 2.4;
+        }
+      }
+    }
+    d.data.set(o);
+    g.putImageData(d, X0, Y0);
+    const blob = await new Promise(r => c.toBlob(r, 'image/webp', .95));
+    if (blob) img.src = URL.createObjectURL(blob);
+    await img.decode().catch(() => {});
+  } catch (err) {}
+  bagBtn.classList.add('ok');
+}
+scrubBag();
+setTimeout(() => bagBtn.classList.add('ok'), 8000);
+
 const cleaned = Promise.all([
   clean(U.fWhite, U.fCut, FRONT, true).then(u => { if (u) root.style.setProperty('--sheet', `url("${u}")`); }),
   clean(U.sWhite, U.sCut, SIDE, false).then(u => { if (u) root.style.setProperty('--side', `url("${u}")`); })
