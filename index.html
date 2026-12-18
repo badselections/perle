@@ -57,6 +57,9 @@ html:not(.ready) .dress{opacity:0}
 .bag{position:absolute;left:84.4px;top:667.7px;width:205.3px;height:197.2px;z-index:30;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 100%}
 .bag img{position:absolute;left:-78.3px;top:-642.6px;width:1383.2px;height:891px;max-width:none;pointer-events:none}
 .bag::before{content:"";position:absolute;left:4%;width:94%;height:22px;top:calc(100% - 16px);background:radial-gradient(closest-side,rgba(110,62,46,.32),transparent);filter:blur(3px);z-index:-1}
+.bag .mark{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);text-align:center;color:var(--rose-gold);font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1;white-space:nowrap;mix-blend-mode:multiply;opacity:.92;text-shadow:0 1px 0 rgba(255,255,255,.35);pointer-events:none}
+.bag .mark b{display:block;font-weight:500;font-size:27px;letter-spacing:.14em;margin-right:-.14em}
+.bag .mark i{display:block;margin-top:5px;font-style:normal;font-size:9.5px;letter-spacing:.42em;margin-right:-.42em}
 .bag .ct{position:absolute;left:182.6px;top:45.3px;width:40px;height:40px;border-radius:50%;background:#F7C9C4;color:var(--ink);font:500 15px/40px Inter,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(96,52,38,.14)}
 
 /* nav */
@@ -180,7 +183,7 @@ html:not(.ready) .dress{opacity:0}
         <p class="sub">Soft satin, pearl buttons and<br>a little shine for tonight.</p>
         <div class="hits" id="hits"></div>
         <button class="sticker" id="sticker" type="button" tabindex="-1">Peek at this piece</button>
-        <button class="bag" id="bag" type="button" aria-label="Open your bag"><img alt=""><span class="ct" id="bagCt">0</span></button>
+        <button class="bag" id="bag" type="button" aria-label="Open your bag"><img alt=""><span class="mark" aria-hidden="true"><b>AMANI</b><i>BOUTIQUE</i></span><span class="ct" id="bagCt">0</span></button>
         <p class="credit">Created by Amani Boutique.</p>
       </div>
     </div>
