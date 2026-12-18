@@ -58,6 +58,8 @@ html:not(.ready) .dress{opacity:0}
 .bag img{opacity:0;transition:opacity .35s;position:absolute;left:-78.3px;top:-642.6px;width:1383.2px;height:891px;max-width:none;pointer-events:none}
 .bag::before{content:"";position:absolute;left:4%;width:94%;height:22px;top:calc(100% - 16px);background:radial-gradient(closest-side,rgba(110,62,46,.32),transparent);filter:blur(3px);z-index:-1}
 .bag.ok img,.bag.ok .mark{opacity:1}
+.bag .patch{position:absolute;left:50px;top:74px;width:126px;height:64px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent),linear-gradient(to bottom,transparent,#000 12px,#000 calc(100% - 12px),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent),linear-gradient(to bottom,transparent,#000 12px,#000 calc(100% - 12px),transparent);mask-composite:intersect}
+.bag .patch img{left:-128.3px;top:-768.6px}
 .bag .mark{opacity:0;transition:opacity .35s;position:absolute;left:55%;top:57%;transform:translate(-50%,-50%);text-align:center;color:var(--rose-gold);font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1;white-space:nowrap;mix-blend-mode:multiply;text-shadow:0 1px 0 rgba(255,255,255,.35);pointer-events:none}
 .bag .mark b{display:block;font-weight:500;font-size:24px;letter-spacing:.14em;margin-right:-.14em}
 .bag .mark i{display:block;margin-top:5px;font-style:normal;font-size:8.5px;letter-spacing:.42em;margin-right:-.42em}
@@ -184,7 +186,7 @@ html:not(.ready) .dress{opacity:0}
         <p class="sub">Soft satin, pearl buttons and<br>a little shine for tonight.</p>
         <div class="hits" id="hits"></div>
         <button class="sticker" id="sticker" type="button" tabindex="-1">Peek at this piece</button>
-        <button class="bag" id="bag" type="button" aria-label="Open your bag"><img alt=""><span class="mark" aria-hidden="true"><b>AMANI</b><i>BOUTIQUE</i></span><span class="ct" id="bagCt">0</span></button>
+        <button class="bag" id="bag" type="button" aria-label="Open your bag"><img alt=""><span class="patch"><img alt=""></span><span class="mark" aria-hidden="true"><b>AMANI</b><i>BOUTIQUE</i></span><span class="ct" id="bagCt">0</span></button>
         <p class="credit">Created by Amani Boutique.</p>
       </div>
     </div>
@@ -255,7 +257,7 @@ const U = {
 };
 document.querySelectorAll('.plate').forEach(i => i.src = U.plate);
 $('.rail').src = U.rail;
-$('.bag img').src = U.bag;
+document.querySelectorAll('.bag img').forEach(i => i.src = U.bag);
 root.style.setProperty('--sheet', `url("${U.fCut}")`);
 root.style.setProperty('--side', `url("${U.sCut}")`);
 
@@ -688,14 +690,14 @@ async function clean(whiteUrl, cutUrl, boxes, pockets) {
 }
 /* remove the old wordmark printed on the bag photo (fills it from the satin around it) */
 async function scrubBag() {
-  const img = $('.bag img');
+  const imgs = document.querySelectorAll('.bag img');
   try {
     const im = await loadImg(U.bag);
     const Wd = im.naturalWidth, Hd = im.naturalHeight, f = Wd / 2048;
     const c = document.createElement('canvas'); c.width = Wd; c.height = Hd;
     const g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(im, 0, 0);
-    const X0 = Math.round(196 * f), X1 = Math.round(371 * f), Y0 = Math.round(1065 * f), Y1 = Math.round(1150 * f);
+    const X0 = Math.round(196 * f), X1 = Math.round(371 * f), Y0 = Math.round(1098 * f), Y1 = Math.round(1186 * f);
     const w = X1 - X0 + 1, h = Y1 - Y0 + 1;
     const d = g.getImageData(X0, Y0, w, h), a = d.data, o = new Uint8ClampedArray(a);
     const P = (i, j, k) => a[(j * w + i) * 4 + k];
@@ -719,8 +721,8 @@ async function scrubBag() {
     d.data.set(o);
     g.putImageData(d, X0, Y0);
     const blob = await new Promise(r => c.toBlob(r, 'image/webp', .95));
-    if (blob) img.src = URL.createObjectURL(blob);
-    await img.decode().catch(() => {});
+    if (blob) { const u = URL.createObjectURL(blob); imgs.forEach(i => i.src = u); }
+    await imgs[0].decode().catch(() => {});
   } catch (err) {}
   bagBtn.classList.add('ok');
 }
